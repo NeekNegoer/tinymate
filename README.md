@@ -1,61 +1,96 @@
-# TinyMate ♟️
+# TinyMate
 
-**Eight Pin Gambit** — a smart chessboard that sees your pieces, powered by a single 8-pin ATtiny412.
+A single 8-pin ATtiny412 board that sees your physical chess board and pieces and plays online through Lichess
 
-> 🇧🇷 Um tabuleiro de xadrez inteligente que detecta as peças e joga online pelo Lichess, controlado por um microcontrolador de apenas 8 pinos.
+![TinyMate 3D render](images/tinymate-3d-hero.png)
 
-Built for the [Hack Club 8-Pin Grant](https://8-pin-grant.hackclub.com/).
+## Table of Contents
+
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Hardware](#hardware)
+  - [Schematic](#schematic)
+  - [PCB](#pcb)
+  - [Pinout](#pinout)
+  - [BOM](#bom)
+- [Logo](#logo)
+- [What's next](#whats-next)
+- [Journal](#journal)
+
+## Features
+
+- Reads the chess board and the pieces
+- Sends the board state over serial (TX/RX) to the phone/pc
+- Programmable through UPDI (J2)
+- Communicates with Lichess
 
 ## How it works
 
-```
-[Phone/PC] ⇄ UART ⇄ [ATtiny412] ⇄ I2C ⇄ [MCP23017] ⇄ [8×8 reed switch matrix]
-```
+Each piece has a magnet and each square has a reed switch, so the board knows which squares have a piece. The software figures out which piece moved by following the game from the starting position and checking which square became empty.
 
-- Every piece has a small magnet in its base; every square has a reed switch (+ a 1N4148 diode to prevent ghosting).
-- The ATtiny412 scans the 8×8 matrix through an MCP23017 I/O expander (8 rows out, 8 columns in) and reports occupied squares over UART.
-- Software on the phone/PC compares board states to infer moves (from the starting position, including captures, castling and promotion) and plays them through the [Lichess Board API](https://lichess.org/api#tag/Board).
+## Hardware
 
-## ATtiny412 pinout
+### Schematic
 
-| Pin | Name | Use |
-|---|---|---|
-| 1 | VDD | 5 V |
-| 2 | PA6 | UART TX |
-| 3 | PA7 | UART RX |
-| 4 | PA1 | I2C SDA |
-| 5 | PA2 | I2C SCL |
-| 6 | PA0 | UPDI (programming) |
-| 7 | PA3 | Status LED |
-| 8 | GND | Ground |
+Made in KiCad 10\
+[hardware/tinymate.kicad_sch](hardware/tinymate.kicad_sch)
 
-## Controller board parts (draft)
+![Schematic](images/2026-11-16-schematic.png)
 
-| Ref | Part | Notes |
-|---|---|---|
-| U1 | ATtiny412 (SOIC-8) | the brain |
-| U2 | MCP23017 (SOIC-28) | A0–A2 → GND (addr 0x20), RESET → VCC |
-| R1, R2 | 4.7 kΩ | I2C pull-ups |
-| R3 + LED1 | 1 kΩ + LED | status |
-| R4 | 10 kΩ | MCP23017 RESET pull-up |
-| C1, C2 | 100 nF | decoupling, one per IC |
-| C3 | 10 µF | bulk |
-| J1 | 1×4 header | 5V / GND / TX / RX (also powers the board) |
-| J2 | 1×3 header | UPDI: 5V / UPDI / GND |
-| J3 | 2×8 header | matrix rows + columns |
+### PCB
 
-## Status
+Size: 41 x 24 mm
 
-- [x] Architecture, pinout and parts list
-- [ ] Schematic (KiCad)
-- [ ] PCB layout (KiCad, 2 layers)
-- [ ] BOM with part numbers + cost check
-- [ ] Submit to 8-Pin Grant
-- [ ] Assemble, firmware, demo video
-- [ ] Lichess bridge app
+2 layers
 
-Progress log: [journal.md](journal.md)
+GND on both sides
 
-## Author
+![PCB top](images/tinymate-3d-hero.png)
 
-Pietro Justino — [@NeekNegoer](https://github.com/NeekNegoer)
+![PCB bottom with the logo](images/tinymate-3d-bottom.png)
+
+![OSH Park preview](images/2026-11-18-oshpark-preview.png)
+
+### Pinout
+
+J1: 5V, GND, TX, RX (serial)
+
+J2: 5V, UPDI, GND (programming)
+
+J3: 2x8 (Lines and Columns of the Chess board)
+
+### BOM
+
+[hardware/tinymate-bom.csv](hardware/tinymate-bom.csv)
+
+| Ref | Part | Part number | Qty ordered | Price (USD) |
+| --- | --- | --- | --- | --- |
+| U1 | ATtiny412 | ATTINY412-SSN | 2 | 1.12 |
+| U2 | MCP23017 | MCP23017-E/SO | 1 | 1.62 |
+| R1, R2 | 4.7k resistor (0805) | RC0805FR-074K7L | 10 | 0.38 |
+| R3 | 1k resistor (0805) | RC0805FR-071KL | 10 | 0.38 |
+| R4 | 10k resistor (0805) | RC0805FR-0710KL | 10 | 0.38 |
+| C1, C2 | 100n capacitor (0805) | CL21B104KBCNNNC | 10 | 0.45 |
+| C3 | 10u capacitor (0805) | CL21B106KOQNNNE | 5 | 1.35 |
+| D1 | Red LED (0805) | LTST-C171KRKT | 5 | 0.80 |
+| J1, J2, J3 | Pin headers (40-pin strips) | PRPC040SAAN-RC | 2 | 2.46 |
+|  |  |  | **Parts total** | **8.94** |
+
+3 boards in OSH Park + all parts in DigiKey = US$ 16.54
+
+## Logo
+
+Running pawn?
+
+![TinyMate logo](images/tinymate-logo.png)
+
+## What's next
+
+- [ ] Software for the connection
+- [ ] magnets
+- [ ] bluetooth
+- [ ] and a whole bunch of tests :sob:
+
+## Journal
+
+[journal.md](journal.md)
